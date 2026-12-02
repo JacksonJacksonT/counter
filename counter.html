@@ -372,6 +372,64 @@ body::after{opacity:.22}
 .stbar i{display:block;height:100%;border-radius:99px;background:var(--grad);transition:width .6s}
 .stagetoast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;z-index:50;transform:translate(-50%,0);padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;white-space:nowrap;color:var(--ink);background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.62));border:1px solid rgba(255,255,255,.9);box-shadow:var(--rim),0 12px 30px rgba(100,80,200,.3);animation:toastin 3.2s ease forwards}
 @keyframes toastin{0%{opacity:0;transform:translate(-50%,-12px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}
+/* ===== 成長：每週回顧與成就 ===== */
+#grSheet{max-height:86vh;overflow:auto}
+#grSheet .jsec{margin:14px 2px 6px}
+.wk{border-radius:20px;padding:14px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7)}
+.wksub{font-size:12px;color:var(--mute);margin-bottom:6px}
+.wkq{font-size:15px;line-height:1.6;margin-bottom:10px}
+.wkstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wkst{text-align:center;background:rgba(255,255,255,.55);border-radius:14px;padding:8px 2px}
+.wkst b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.wkst span{font-size:11px;color:var(--mute)}
+.wkcmp{font-size:13px;color:var(--mute);margin-top:10px}
+.wkrow{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:7px 0;border-top:1px solid rgba(255,255,255,.6);margin-top:8px}
+.wkv{color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
+.wkjq{font-size:13px;line-height:1.6;margin-top:10px;color:var(--mute)}
+.achgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ach{border-radius:18px;padding:10px 6px;text-align:center;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8)}
+.ach .ai{font-size:26px;line-height:1.3}
+.ach .an{font-weight:700;font-size:13px}
+.ach .ad{font-size:11px;color:var(--mute);margin-top:2px;line-height:1.35}
+.ach.lock{background:rgba(255,255,255,.25);border-style:dashed}
+.ach.lock .ai{filter:grayscale(1) opacity(.45)}
+.ach.lock .an,.ach.lock .ad{opacity:.55}
+.ach.lock .an::before{content:"🔒 "}
+/* ===== 成長併入「我」頁 ===== */
+.achhead{display:flex;align-items:center;gap:10px;padding:12px 16px;margin:18px 0 8px;border-radius:18px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7);cursor:pointer}
+.achhead:focus-visible{outline:3px solid #8aa0ff;outline-offset:2px}
+.achtitle{font-weight:700;font-size:14px;flex:none}
+.achprev{flex:1;min-width:0;text-align:right;font-size:16px;letter-spacing:2px;white-space:nowrap;overflow:hidden}
+.chevw{flex:none;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.achhead[aria-expanded="true"] .chev{transform:rotate(-135deg) translate(-1px,-1px)}
+/* ===== 我頁：結構化版面（與全站玻璃風格一致） ===== */
+.pcard,.wk,.achhead{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 55%,rgba(255,255,255,.28));-webkit-backdrop-filter:blur(11px) saturate(190%) brightness(1.08);backdrop-filter:blur(11px) saturate(190%) brightness(1.08);border:1px solid rgba(255,255,255,.6);box-shadow:var(--rim),var(--drop)}
+.pcard{border-radius:28px;padding:18px;cursor:pointer}
+.ptop{display:flex;align-items:center;gap:16px}
+.pring{position:relative;flex:none;width:76px;height:76px;border-radius:50%;--p:0%;background:conic-gradient(#6f90ff 0,#b67af0 calc(var(--p)*.6),#ff8dc2 var(--p),rgba(255,255,255,.6) 0)}
+.pring span{position:absolute;inset:7px;border-radius:50%;background:rgba(255,255,255,.82);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.pinfo{min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.pnick{font-size:22px;font-weight:700;letter-spacing:.5px;word-break:break-word}
+.pmotto{font-size:13px;color:var(--mute);line-height:1.5;word-break:break-word}
+.xprow{display:flex;align-items:center;gap:10px;margin-top:16px}
+.xprow .xpbar{flex:1}
+.xprow .xptxt{margin:0;flex:none}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 4px 10px}
+.sectitle{font-size:16px;font-weight:700}
+.secright{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dlabel{font-size:12px;font-weight:700;color:var(--mute);margin:14px 0 6px;letter-spacing:.5px}
+.wk{border-radius:26px;padding:16px}
+.wkq{margin-bottom:12px}
+.vrow{margin-bottom:10px}
+.vhead{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
+.vname{min-width:0;word-break:break-word}
+.vnum{flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
+.vbar{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.6);overflow:hidden}
+.vbar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.wkjq{border-left:3px solid rgba(160,130,240,.6);padding-left:10px;margin-top:0;color:var(--ink);opacity:.85}
+.achhead{border-radius:22px;margin:0 0 10px}
+.achprev{text-align:left;letter-spacing:3px}
+.meintro{margin:6px 4px 0}
 </style>
 </head>
 <body>
@@ -658,7 +716,7 @@ body::after{opacity:.22}
   }
   var bk=document.getElementById("bkModal"),bkText=document.getElementById("bkText"),bkMsg=document.getElementById("bkMsg");
   document.getElementById("bkBtn").addEventListener("click",function(){
-    bkText.value=JSON.stringify({v:1,items:items,logs:logs,me:me,profile:profile,journal:journal,xp:totalXp()});
+    bkText.value=JSON.stringify({v:1,items:items,logs:logs,me:me,profile:profile,journal:journal,xp:totalXp(),ach:achStore});
     bkMsg.textContent="複製下面嘅文字，去另一部裝置貼入來，再按「還原」。";
     bk.classList.add("open");
   });
@@ -679,6 +737,8 @@ body::after{opacity:.22}
     if(d.journal){journal=d.journal;saveJournal();}
     if(typeof d.xp==="number"&&d.xp>xpStore.peak)xpStore.peak=d.xp;
     xpStore.seen=Math.max(xpStore.seen,lvInfo().L);saveXp();refreshLv();
+    if(d.ach){Object.keys(d.ach).forEach(function(k){if(!achStore[k])achStore[k]=d.ach[k];});saveAch();}
+    checkAch(false);
     items.forEach(function(it){if(!it.id)it.id=uid();});
     save();saveLogs();render();renderLog();sleepInfo();bk.classList.remove("open");
   });
@@ -713,25 +773,39 @@ body::after{opacity:.22}
     var d=ls.filter(function(x){return x.done;}).length;
     return {ls:ls,done:d,total:ls.length,all:ls.length>0&&d===ls.length};
   }
+  var achOpen=false;
+  function secHead(title,right){
+    var h=el("div","sechead");h.appendChild(el("span","sectitle",title));
+    if(right!=null)h.appendChild(el("span","secright",right));
+    return h;
+  }
   function renderMe(){
     meList.innerHTML="";
     var vm=voteMap();syncStages(vm,false);
-    var card=el("section","mhero");
+
+    /* 1) 名片 */
+    var li=lvInfo(),card=el("section","pcard");
     card.setAttribute("role","button");card.tabIndex=0;
-    card.appendChild(el("div","mnick",profile.nick||"設定你嘅暱稱"));
-    card.appendChild(el("div","mmotto",profile.motto||"寫一句屬於你嘅格言"));
-    var li=lvInfo(),lv=el("div","lvrow");
-    lv.appendChild(el("span","lvbadge","Lv "+li.L));lv.appendChild(el("span","lvtitle",li.title));card.appendChild(lv);
-    var xb=el("div","xpbar"),xf=el("i");xf.style.width=li.pct+"%";xb.appendChild(xf);card.appendChild(xb);
-    card.appendChild(el("div","xptxt",li.into+" / "+li.need+" XP"));
+    var top=el("div","ptop"),ring=el("div","pring");
+    ring.style.setProperty("--p",li.pct+"%");ring.appendChild(el("span","","Lv "+li.L));
+    var info=el("div","pinfo");
+    info.appendChild(el("div","pnick",profile.nick||"設定你嘅暱稱"));
+    info.appendChild(el("div","pmotto",profile.motto||"寫一句屬於你嘅格言"));
+    info.appendChild(el("span","lvbadge",li.title));
+    top.appendChild(ring);top.appendChild(info);card.appendChild(top);
+    var xr=el("div","xprow"),xb=el("div","xpbar"),xf=el("i");
+    xf.style.width=li.pct+"%";xb.appendChild(xf);
+    xr.appendChild(xb);xr.appendChild(el("span","xptxt",li.into+" / "+li.need+" XP"));
+    card.appendChild(xr);
     card.appendChild(el("div","xphint","按一下 +10 XP，達標 +20，寫日記 +15；每個行為每日有上限"));
     card.addEventListener("click",openProf);
     card.addEventListener("keydown",function(e){if(e.key==="Enter")openProf();});
     meList.appendChild(card);
 
+    /* 2) 身份與目標 */
     if(!me.some(function(m){return m.id===meSel;}))meSel=me.length?me[0].id:null;
     var cur=me.filter(function(m){return m.id===meSel;})[0];
-
+    meList.appendChild(secHead("身份與目標",me.length?me.length+" 個":null));
     var row=el("div","idrow");
     me.forEach(function(m,i){
       var st=entryState(m);
@@ -744,34 +818,49 @@ body::after{opacity:.22}
     var add=el("button","idchip add","+");add.setAttribute("aria-label","新增");
     add.addEventListener("click",function(){openMe(null);});
     row.appendChild(add);meList.appendChild(row);
-
     if(!cur){
       meList.appendChild(el("div","meintro","按「+」寫低第一個。可以係身份（一個自律嘅人），亦可以係目標（今年跑完半馬）。"));
-      return;
+    }else{
+      var idx=me.indexOf(cur),st2=entryState(cur);
+      var pn=el("section","pill dpanel");pn.style.setProperty("--h",hueAt(idx,me.length));
+      if(st2.all)pn.classList.add("done");
+      var top2=el("div","dtop");top2.appendChild(el("div","dtext",cur.text));
+      var eb=el("button","btn small","編輯");eb.addEventListener("click",function(){openMe(cur);});
+      top2.appendChild(eb);pn.appendChild(top2);
+      if(cur.links&&cur.links.length){
+        var sg=stageFor(cur,vm),sr=el("div","dstage");
+        sr.appendChild(el("span","stbadge",sg.name));sr.appendChild(el("span","stvotes","已投 "+sg.v+" 票"));pn.appendChild(sr);
+        var sb=el("span","stbar"),sf=el("i");sf.style.width=sg.pct+"%";sb.appendChild(sf);pn.appendChild(sb);
+      }
+      if(st2.total){
+        pn.appendChild(el("div","dlabel","今日行為　"+st2.done+"/"+st2.total+(st2.all?" ✓":"")));
+        st2.ls.forEach(function(x){
+          var r=el("div","grow");r.style.setProperty("--h",hueAt(x.f.i,items.length));
+          r.appendChild(el("span","gdot"));r.appendChild(el("span","gname",x.f.it.name));
+          r.appendChild(el("span","gnum",x.g?((x.done?"✓ ":"")+x.cnt+"/"+x.g):("今日 "+x.cnt+(x.done?" ✓":""))));
+          pn.appendChild(r);
+        });
+      }else pn.appendChild(el("div","gnote","未綁定行為，按右上角「編輯」揀計數項目。"));
+      meList.appendChild(pn);
     }
-    var idx=me.indexOf(cur),st=entryState(cur);
-    var pn=el("section","pill dpanel");pn.style.setProperty("--h",hueAt(idx,me.length));
-    if(st.all)pn.classList.add("done");
-    var top=el("div","dtop");top.appendChild(el("div","dtext",cur.text));
-    var eb=el("button","btn small","編輯");eb.addEventListener("click",function(){openMe(cur);});
-    top.appendChild(eb);pn.appendChild(top);
-    if(cur.links&&cur.links.length){
-      var sg=stageFor(cur,vm),sr=el("div","dstage");
-      sr.appendChild(el("span","stbadge",sg.name));sr.appendChild(el("span","stvotes","已投 "+sg.v+" 票"));pn.appendChild(sr);
-      var sb=el("span","stbar"),sf=el("i");sf.style.width=sg.pct+"%";sb.appendChild(sf);pn.appendChild(sb);
-    }
-    if(st.total){
-      var bar=el("span","pbar"),fill=el("i");fill.style.width=Math.round(st.done/st.total*100)+"%";
-      bar.appendChild(fill);pn.appendChild(bar);
-      pn.appendChild(el("div","dsum",(st.all?"✓ ":"")+"今日 "+st.done+"/"+st.total+" 個行為達標"));
-    }else pn.appendChild(el("div","gnote","未綁定行為，按右上角「編輯」揀計數項目。"));
-    st.ls.forEach(function(x){
-      var r=el("div","grow");r.style.setProperty("--h",hueAt(x.f.i,items.length));
-      r.appendChild(el("span","gdot"));r.appendChild(el("span","gname",x.f.it.name));
-      r.appendChild(el("span","gnum",x.g?((x.done?"✓ ":"")+x.cnt+"/"+x.g):("今日 "+x.cnt+(x.done?" ✓":""))));
-      pn.appendChild(r);
-    });
-    meList.appendChild(pn);
+
+    /* 3) 最近 7 日 */
+    var w=weekCard();
+    meList.appendChild(secHead("最近 7 日",w.range));
+    meList.appendChild(w.el);
+
+    /* 4) 成就 */
+    var got=ACH.filter(function(a){return achStore[a[0]];});
+    meList.appendChild(secHead("成就",got.length+" / "+ACH.length));
+    var head=el("div","achhead");head.setAttribute("role","button");head.tabIndex=0;head.setAttribute("aria-expanded",achOpen?"true":"false");
+    var recent=got.slice().sort(function(x,y){return achStore[y[0]]-achStore[x[0]];}).slice(0,7).map(function(a){return a[3];}).join("");
+    head.appendChild(el("span","achprev",recent||"完成目標就會解鎖"));
+    var cw=el("span","chevw");cw.appendChild(el("span","chev"));head.appendChild(cw);
+    var grid=el("div","achgrid");grid.hidden=!achOpen;renderAch(grid);
+    function toggle(){achOpen=!achOpen;grid.hidden=!achOpen;head.setAttribute("aria-expanded",achOpen?"true":"false");}
+    head.addEventListener("click",toggle);
+    head.addEventListener("keydown",function(e){if(e.key==="Enter")toggle();});
+    meList.appendChild(head);meList.appendChild(grid);
   }
   function openProf(){
     document.getElementById("pNick").value=profile.nick||"";
@@ -822,7 +911,7 @@ body::after{opacity:.22}
     if(meCur){rec=meCur;rec.text=t;}
     else{rec={id:uid(),text:t,type:"identity"};me.push(rec);meSel=rec.id;}
     rec.links=links;delete rec.parent;delete rec.linkId;
-    saveMe();closeMe();renderMe();
+    saveMe();closeMe();renderMe();checkAch(true);
   });
   document.getElementById("meCancel").addEventListener("click",closeMe);
   meDel.addEventListener("click",function(){
@@ -1020,7 +1109,7 @@ body::after{opacity:.22}
     ov.addEventListener("click",close);setTimeout(close,4200);
     haptic(2);
   }
-  function checkLv(){var i=refreshLv();if(i.L>xpStore.seen)levelUp(i);}
+  function checkLv(){var i=refreshLv();if(i.L>xpStore.seen)levelUp(i);checkAch(true);}
   function xpFeedback(xp0,rc,id){
     var gain=computeXp()-xp0;
     if(gain>0){
@@ -1031,6 +1120,143 @@ body::after{opacity:.22}
     checkLv();
   }
   document.getElementById("lvPill").addEventListener("click",function(){showView("me");});
+  var AKEY="counter-ach-v1",achStore={},achFirst=true;
+  try{var ar=localStorage.getItem(AKEY);if(ar){achFirst=false;var ao=JSON.parse(ar);if(ao&&typeof ao==="object"&&!Array.isArray(ao))achStore=ao;}}catch(e){}
+  function saveAch(){try{localStorage.setItem(AKEY,JSON.stringify(achStore));}catch(e){}}
+  function metrics(){
+    var m={taps:0,goalHits:0,perfectDay:false,diary:0,bestStreak:0,days:{}},per={};
+    logs.forEach(function(l){
+      var k=dkey(new Date(l.t));m.days[k]=1;
+      if(l.id==="sys-sleep"||l.id==="sys-wake")return;
+      m.taps++;var pk=k+"|"+l.id;per[pk]=(per[pk]||0)+1;
+    });
+    Object.keys(journal).forEach(function(k){if(journal[k]&&journal[k].text&&journal[k].text.trim()){m.diary++;m.days[k]=1;}});
+    var byDay={},goalItems=items.filter(function(it){return typeof it.goal==="number"&&it.goal>0;});
+    Object.keys(per).forEach(function(pk){
+      var k=pk.slice(0,10),id=pk.slice(11),g=goalOf(id);
+      if(g&&per[pk]>=g){m.goalHits++;(byDay[k]=byDay[k]||{})[id]=1;}
+    });
+    if(goalItems.length>=2)Object.keys(byDay).forEach(function(k){
+      if(goalItems.every(function(it){return byDay[k][it.id];}))m.perfectDay=true;
+    });
+    var run=0,prev=null;
+    Object.keys(m.days).sort().forEach(function(k){
+      var t=keyToDate(k).getTime();
+      run=(prev!==null&&Math.round((t-prev)/864e5)===1)?run+1:1;prev=t;
+      if(run>m.bestStreak)m.bestStreak=run;
+    });
+    m.level=lvInfo().L;
+    var sm=0;Object.keys(stageSeen).forEach(function(k){if(stageSeen[k]>sm)sm=stageSeen[k];});m.stageMax=sm;
+    m.me=me.length;m.linked=me.some(function(x){return x.links&&x.links.length;});
+    return m;
+  }
+  var ACH=[
+    ["first","第一步","第一次按格子","🌱",function(m){return m.taps>=1;}],
+    ["t10","小小開始","累計按 10 次","✨",function(m){return m.taps>=10;}],
+    ["t100","百次累積","累計按 100 次","💯",function(m){return m.taps>=100;}],
+    ["t1000","千錘百鍊","累計按 1000 次","🏆",function(m){return m.taps>=1000;}],
+    ["s3","連續 3 日","連續 3 日有記錄","🔥",function(m){return m.bestStreak>=3;}],
+    ["s7","連續 7 日","連續 7 日有記錄","🔥",function(m){return m.bestStreak>=7;}],
+    ["s15","連續 15 日","連續 15 日有記錄","🔥",function(m){return m.bestStreak>=15;}],
+    ["s30","連續 30 日","連續 30 日有記錄","🔥",function(m){return m.bestStreak>=30;}],
+    ["g1","首次達標","第一次達成每日目標","🎯",function(m){return m.goalHits>=1;}],
+    ["g10","達標十次","累計達標 10 次","🎖️",function(m){return m.goalHits>=10;}],
+    ["perfect","完美一日","一日內所有目標都達標","🌟",function(m){return m.perfectDay;}],
+    ["d1","寫下心聲","寫第一篇日記","✍️",function(m){return m.diary>=1;}],
+    ["d10","十篇日記","累計寫 10 篇日記","📖",function(m){return m.diary>=10;}],
+    ["me1","定義自己","寫低第一個身份或目標","🪞",function(m){return m.me>=1;}],
+    ["link","連結行為","為身份綁定行為","🔗",function(m){return m.linked;}],
+    ["l5","Lv.5","等級達到 5","⭐",function(m){return m.level>=5;}],
+    ["l10","Lv.10","等級達到 10","🌠",function(m){return m.level>=10;}],
+    ["st3","習慣養成","有身份達到「習慣」階段","🌳",function(m){return m.stageMax>=2;}],
+    ["st4","成為","有身份達到「成為」階段","👑",function(m){return m.stageMax>=3;}]
+  ];
+  function achToast(names){
+    var t=el("div","stagetoast","解鎖成就："+names.join("、"));document.body.appendChild(t);
+    setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},3200);
+    haptic(2);
+  }
+  function checkAch(announce){
+    var m=metrics(),added=[];
+    ACH.forEach(function(a){if(!achStore[a[0]]&&a[4](m)){achStore[a[0]]=Date.now();added.push(a[1]);}});
+    if(added.length){saveAch();if(announce){achToast(added);var vm0=document.getElementById("viewMe");if(vm0&&!vm0.hidden)renderMe();}}
+  }
+  function periodStats(set){
+    var per={},days={},taps=0,diary=0,lastJ=null;
+    logs.forEach(function(l){
+      var k=dkey(new Date(l.t));if(!set[k])return;days[k]=1;
+      if(l.id==="sys-sleep"||l.id==="sys-wake")return;
+      taps++;var pk=k+"|"+l.id;per[pk]=(per[pk]||0)+1;
+    });
+    Object.keys(journal).forEach(function(k){
+      if(set[k]&&journal[k]&&journal[k].text&&journal[k].text.trim()){diary++;days[k]=1;if(!lastJ||k>lastJ)lastJ=k;}
+    });
+    var votes={},hits=0,xp=0;
+    Object.keys(per).forEach(function(pk){
+      var id=pk.slice(11),g=goalOf(id),cap=g?Math.ceil(g*1.5):10,n=per[pk];
+      votes[id]=(votes[id]||0)+Math.min(n,cap);xp+=Math.min(n,cap)*XP_TAP;
+      if(g&&n>=g){hits++;xp+=XP_GOAL;}
+    });
+    xp+=diary*XP_DIARY;
+    return {taps:taps,days:Object.keys(days).length,diary:diary,lastJ:lastJ,votes:votes,hits:hits,xp:xp};
+  }
+  function weekCard(){
+    var base=new Date();base.setHours(12,0,0,0);
+    var cur={},prev={};
+    for(var i=0;i<7;i++){cur[dkey(new Date(base.getTime()-i*864e5))]=1;prev[dkey(new Date(base.getTime()-(i+7)*864e5))]=1;}
+    var first=new Date(base.getTime()-6*864e5),a=periodStats(cur),b=periodStats(prev);
+    var rows=me.filter(function(x){return x.links&&x.links.length;}).map(function(x){return {m:x,v:votesOf(x,a.votes),p:votesOf(x,b.votes)};})
+      .filter(function(x){return x.v>0||x.p>0;}).sort(function(x,y){return y.v-x.v;}).slice(0,4);
+    var card=el("div","wk"),s1;
+    if(!a.taps&&!a.diary)s1="呢 7 日仲未有記錄，今日開始，慢慢嚟。";
+    else{
+      s1="呢 7 日有 "+a.days+" 日有記錄，共按咗 "+a.taps+" 次";
+      if(a.diary)s1+="，寫咗 "+a.diary+" 篇日記";
+      s1+="。";
+      if(rows.length&&rows[0].v>0)s1+="你為「"+rows[0].m.text+"」投咗 "+rows[0].v+" 票。";
+    }
+    card.appendChild(el("div","wkq",s1));
+    var st=el("div","wkstats");
+    [[a.days+"/7","有記錄"],[a.taps,"按咗"],[a.hits,"達標"],["+"+a.xp,"XP"]].forEach(function(x){
+      var c=el("div","wkst");c.appendChild(el("b","",String(x[0])));c.appendChild(el("span","",x[1]));st.appendChild(c);
+    });
+    card.appendChild(st);
+    if(b.taps>0){
+      var d=a.taps-b.taps;
+      card.appendChild(el("div","wkcmp",d>0?"比前 7 日多 "+d+" 次":(d<0?"比前 7 日少 "+(-d)+" 次":"同前 7 日一樣")));
+    }
+    if(rows.length){
+      card.appendChild(el("div","dlabel","身份投票"));
+      var mx=Math.max.apply(null,rows.map(function(r){return r.v;}).concat([1]));
+      rows.forEach(function(x){
+        var r=el("div","vrow"),h=el("div","vhead"),dd=x.v-x.p;
+        h.appendChild(el("span","vname",x.m.text));
+        h.appendChild(el("span","vnum",x.v+" 票　"+(dd>0?"↑"+dd:(dd<0?"↓"+(-dd):"＝"))));
+        r.appendChild(h);
+        var bar=el("span","vbar"),f=el("i");f.style.width=Math.round(x.v/mx*100)+"%";bar.appendChild(f);
+        r.appendChild(bar);card.appendChild(r);
+      });
+    }
+    if(a.lastJ){
+      var line=(journal[a.lastJ].text.split("\n")[0]||"").trim();
+      if(line.length>60)line=line.slice(0,60)+"…";
+      var jd=keyToDate(a.lastJ);
+      card.appendChild(el("div","dlabel","近期日記"));
+      card.appendChild(el("div","wkjq","「"+line+"」　"+(jd.getMonth()+1)+"/"+jd.getDate()));
+    }
+    return {range:(first.getMonth()+1)+"/"+first.getDate()+" – "+(base.getMonth()+1)+"/"+base.getDate(),el:card};
+  }
+  function renderAch(grid){
+    grid.innerHTML="";
+    ACH.forEach(function(a){
+      var on=!!achStore[a[0]];
+      var c=el("div","ach"+(on?"":" lock"));
+      c.appendChild(el("div","ai",a[3]));c.appendChild(el("div","an",a[1]));c.appendChild(el("div","ad",a[2]));
+      grid.appendChild(c);
+    });
+  }
+  checkAch(!achFirst);
+  if(achFirst)saveAch();
   var menu=document.getElementById("menu"),menuBtn=document.getElementById("menuBtn");
   menuBtn.addEventListener("click",function(e){e.stopPropagation();menu.hidden=!menu.hidden;});
   document.addEventListener("click",function(e){if(!menu.hidden&&!menu.contains(e.target))menu.hidden=true;});
@@ -1081,8 +1307,10 @@ body::after{opacity:.22}
       jn={};
       Object.keys(d.journal).forEach(function(k){var v=d.journal[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v.text==="string")jn[k]={text:v.text.slice(0,1500),t:typeof v.t==="number"?v.t:0};});
     }
+    var av=null;
+    if(d.ach&&typeof d.ach==="object"&&!Array.isArray(d.ach)){av={};Object.keys(d.ach).forEach(function(k){if(typeof d.ach[k]==="number"&&isFinite(d.ach[k]))av[k]=d.ach[k];});}
     var xpv=(typeof d.xp==="number"&&isFinite(d.xp)&&d.xp>=0)?Math.floor(d.xp):null;
-    return {xp:xpv,journal:jn,items:its,logs:lgs,me:Array.isArray(d.me)?mes:null,profile:prof};
+    return {ach:av,xp:xpv,journal:jn,items:its,logs:lgs,me:Array.isArray(d.me)?mes:null,profile:prof};
   }
   function lastOf(id){var b=null;logs.forEach(function(l){if(l.id===id&&(!b||l.t>b.t))b=l;});return b;}
   function hm(t){var d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes());}
