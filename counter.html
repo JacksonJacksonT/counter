@@ -430,6 +430,12 @@ body::after{opacity:.22}
 .achhead{border-radius:22px;margin:0 0 10px}
 .achprev{text-align:left;letter-spacing:3px}
 .meintro{margin:6px 4px 0}
+/* ===== 行為類型 ===== */
+#mTypeWrap{display:flex;flex-direction:column;gap:6px}
+.tseg{display:flex;gap:6px}
+.tsegb{flex:1;padding:8px 4px;font-size:14px}
+.tsegb[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:rgba(255,255,255,.5)}
+.thint{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -461,6 +467,9 @@ body::after{opacity:.22}
     <label>名稱<input id="mName" maxlength="20" placeholder="例如：喝水" autocomplete="off"></label>
     <label id="mCountWrap">今日數目<span class="stepper"><button type="button" class="btn" id="mMinus">−1</button><input id="mCount" type="number" inputmode="numeric" step="1"><button type="button" class="btn" id="mPlus">+1</button></span></label>
     <label id="mGoalWrap">每日目標（留空＝冇目標）<input id="mGoal" type="number" inputmode="numeric" min="1" step="1" placeholder="例如：8"></label>
+    <div id="mTypeWrap"><div class="actlabel">類型</div>
+      <div class="tseg"><button type="button" class="btn tsegb" data-t="habit" aria-pressed="true">習慣</button><button type="button" class="btn tsegb" data-t="practice" aria-pressed="false">⚡ 練習</button><button type="button" class="btn tsegb" data-t="reflect" aria-pressed="false">💭 反思</button></div>
+      <div class="thint" id="tHint"></div></div>
     <div class="row">
       <button class="btn danger" id="mDel">刪除</button>
       <button class="btn" id="mCancel">取消</button>
@@ -559,7 +568,7 @@ body::after{opacity:.22}
       var b=document.createElement("button");
       b.className="tile";
       b.style.setProperty("--h",hueAt(i,items.length));
-      var n=document.createElement("div");n.className="name";n.textContent=it.name;
+      var n=document.createElement("div");n.className="name";n.textContent=(it.type==="practice"?"⚡ ":(it.type==="reflect"?"💭 ":""))+it.name;
       var c=document.createElement("div");c.className="count";c.textContent=todayCount(it.id);
       var goal=(typeof it.goal==="number"&&it.goal>0)?it.goal:0,ring=null;
       if(goal){
@@ -618,6 +627,7 @@ body::after{opacity:.22}
     mName.value=it?it.name:"";
     mCount.value=it?todayCount(it.id):0;
     document.getElementById("mGoal").value=(it&&typeof it.goal==="number")?it.goal:"";
+    setItemType(it&&it.type?it.type:"habit");
     mDel.style.display=it?"":"none";
     mCountWrap.style.display=it?"":"none";
     modal.classList.add("open");
@@ -631,9 +641,10 @@ body::after{opacity:.22}
     if(current){
       current.name=name;
       if(goal)current.goal=goal;else delete current.goal;
+      if(itemType!=="habit")current.type=itemType;else delete current.type;
       var v=parseInt(mCount.value,10);if(!isNaN(v)&&v>=0)setToday(current,v);
     }else{
-      var ni={id:uid(),name:name,count:0,hue:HUES[items.length%HUES.length]};if(goal)ni.goal=goal;items.push(ni);
+      var ni={id:uid(),name:name,count:0,hue:HUES[items.length%HUES.length]};if(goal)ni.goal=goal;if(itemType!=="habit")ni.type=itemType;items.push(ni);
     }
     save();closeModal();render();
   }
@@ -797,7 +808,7 @@ body::after{opacity:.22}
     xf.style.width=li.pct+"%";xb.appendChild(xf);
     xr.appendChild(xb);xr.appendChild(el("span","xptxt",li.into+" / "+li.need+" XP"));
     card.appendChild(xr);
-    card.appendChild(el("div","xphint","按一下 +10 XP，達標 +20，寫日記 +15；每個行為每日有上限"));
+    card.appendChild(el("div","xphint","習慣 +10、反思 +20、練習 +30 XP；達標 +20，寫日記 +15；每個行為每日有上限"));
     card.addEventListener("click",openProf);
     card.addEventListener("keydown",function(e){if(e.key==="Enter")openProf();});
     meList.appendChild(card);
@@ -829,7 +840,7 @@ body::after{opacity:.22}
       top2.appendChild(eb);pn.appendChild(top2);
       if(cur.links&&cur.links.length){
         var sg=stageFor(cur,vm),sr=el("div","dstage");
-        sr.appendChild(el("span","stbadge",sg.name));sr.appendChild(el("span","stvotes","已投 "+sg.v+" 票"));pn.appendChild(sr);
+        sr.appendChild(el("span","stbadge",sg.name));sr.appendChild(el("span","stvotes","已得 "+sg.v+" 分"));pn.appendChild(sr);
         var sb=el("span","stbar"),sf=el("i");sf.style.width=sg.pct+"%";sb.appendChild(sf);pn.appendChild(sb);
       }
       if(st2.total){
@@ -1023,8 +1034,8 @@ body::after{opacity:.22}
       var k=dkey(new Date(l.t))+"|"+l.id;per[k]=(per[k]||0)+1;
     });
     Object.keys(per).forEach(function(k){
-      var id=k.slice(11),g=goalOf(id),cap=g?Math.ceil(g*1.5):10;
-      out[id]=(out[id]||0)+Math.min(per[k],cap);
+      var id=k.slice(11),cap=capOf(id);
+      out[id]=(out[id]||0)+Math.min(per[k],cap)*weightOf(id);
     });
     return out;
   }
@@ -1058,6 +1069,9 @@ body::after{opacity:.22}
   var XP_TAP=10,XP_GOAL=20,XP_DIARY=15;
   var TITLES=[[1,"初心者"],[3,"起步中"],[5,"穩定中"],[8,"習慣養成"],[12,"自律中"],[17,"持之以恆"],[24,"成為自己"]];
   function goalOf(id){var f=itemOf(id);return (f&&typeof f.it.goal==="number"&&f.it.goal>0)?f.it.goal:0;}
+  function typeOf(id){var f=itemOf(id);return (f&&(f.it.type==="practice"||f.it.type==="reflect"))?f.it.type:"habit";}
+  function weightOf(id){var t=typeOf(id);return t==="practice"?3:(t==="reflect"?2:1);}
+  function capOf(id){var g=goalOf(id);return g?Math.ceil(g*1.5):(typeOf(id)==="habit"?10:3);}
   function computeXp(){
     var per={},xp=0;
     logs.forEach(function(l){
@@ -1065,8 +1079,8 @@ body::after{opacity:.22}
       var k=dkey(new Date(l.t))+"|"+l.id;per[k]=(per[k]||0)+1;
     });
     Object.keys(per).forEach(function(k){
-      var id=k.slice(11),n=per[k],g=goalOf(id),cap=g?Math.ceil(g*1.5):10;
-      xp+=Math.min(n,cap)*XP_TAP;
+      var id=k.slice(11),n=per[k],g=goalOf(id),cap=capOf(id);
+      xp+=Math.min(n,cap)*XP_TAP*weightOf(id);
       if(g&&n>=g)xp+=XP_GOAL;
     });
     xp+=Object.keys(journal).filter(function(k){return journal[k]&&journal[k].text&&journal[k].text.trim();}).length*XP_DIARY;
@@ -1087,9 +1101,9 @@ body::after{opacity:.22}
     return i;
   }
   if(!xpStore.seen){xpStore.seen=levelOf(totalXp());saveXp();}
-  function floatXp(rc,gain,names){
+  function floatXp(rc,gain,names,w){
     var d=document.createElement("div");d.className="xpfloat";d.textContent="+"+gain+" XP";
-    if(names&&names.length){var sm=document.createElement("small");sm.textContent="「"+names.slice(0,2).join("、")+"」+1 票";d.appendChild(sm);}
+    if(names&&names.length){var sm=document.createElement("small");sm.textContent="「"+names.slice(0,2).join("、")+"」+"+(w||1)+" 分";d.appendChild(sm);}
     d.style.left=(rc.left+rc.width/2)+"px";d.style.top=(rc.top+rc.height/2)+"px";
     document.body.appendChild(d);
     setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},1000);
@@ -1114,7 +1128,7 @@ body::after{opacity:.22}
     var gain=computeXp()-xp0;
     if(gain>0){
       var names=me.filter(function(m){return m.links&&m.links.indexOf(id)>=0;}).map(function(m){return m.text;});
-      floatXp(rc,gain,names);
+      floatXp(rc,gain,names,weightOf(id));
     }
     syncStages(voteMap(),true);
     checkLv();
@@ -1193,8 +1207,8 @@ body::after{opacity:.22}
     });
     var votes={},hits=0,xp=0;
     Object.keys(per).forEach(function(pk){
-      var id=pk.slice(11),g=goalOf(id),cap=g?Math.ceil(g*1.5):10,n=per[pk];
-      votes[id]=(votes[id]||0)+Math.min(n,cap);xp+=Math.min(n,cap)*XP_TAP;
+      var id=pk.slice(11),g=goalOf(id),cap=capOf(id),n=per[pk];
+      votes[id]=(votes[id]||0)+Math.min(n,cap)*weightOf(id);xp+=Math.min(n,cap)*XP_TAP*weightOf(id);
       if(g&&n>=g){hits++;xp+=XP_GOAL;}
     });
     xp+=diary*XP_DIARY;
@@ -1213,7 +1227,7 @@ body::after{opacity:.22}
       s1="呢 7 日有 "+a.days+" 日有記錄，共按咗 "+a.taps+" 次";
       if(a.diary)s1+="，寫咗 "+a.diary+" 篇日記";
       s1+="。";
-      if(rows.length&&rows[0].v>0)s1+="你為「"+rows[0].m.text+"」投咗 "+rows[0].v+" 票。";
+      if(rows.length&&rows[0].v>0){s1+="你為「"+rows[0].m.text+"」累積咗 "+rows[0].v+" 分";s1+=(rows[0].p>0&&rows[0].v>rows[0].p)?"，比前 7 日多 "+(rows[0].v-rows[0].p)+" 分，離佢更近一步。":"。";}
     }
     card.appendChild(el("div","wkq",s1));
     var st=el("div","wkstats");
@@ -1226,12 +1240,12 @@ body::after{opacity:.22}
       card.appendChild(el("div","wkcmp",d>0?"比前 7 日多 "+d+" 次":(d<0?"比前 7 日少 "+(-d)+" 次":"同前 7 日一樣")));
     }
     if(rows.length){
-      card.appendChild(el("div","dlabel","身份投票"));
+      card.appendChild(el("div","dlabel","身份進度"));
       var mx=Math.max.apply(null,rows.map(function(r){return r.v;}).concat([1]));
       rows.forEach(function(x){
         var r=el("div","vrow"),h=el("div","vhead"),dd=x.v-x.p;
         h.appendChild(el("span","vname",x.m.text));
-        h.appendChild(el("span","vnum",x.v+" 票　"+(dd>0?"↑"+dd:(dd<0?"↓"+(-dd):"＝"))));
+        h.appendChild(el("span","vnum",x.v+" 分　"+(dd>0?"↑"+dd:(dd<0?"↓"+(-dd):"＝"))));
         r.appendChild(h);
         var bar=el("span","vbar"),f=el("i");f.style.width=Math.round(x.v/mx*100)+"%";bar.appendChild(f);
         r.appendChild(bar);card.appendChild(r);
@@ -1257,6 +1271,14 @@ body::after{opacity:.22}
   }
   checkAch(!achFirst);
   if(achFirst)saveAch();
+  var itemType="habit";
+  var TYPE_HINT={habit:"日常小事，每次 +10 XP",practice:"刻意練習（專注、有挑戰），每次 +30 XP",reflect:"反思、覆盤，每次 +20 XP"};
+  function setItemType(t){
+    itemType=t;
+    document.querySelectorAll(".tsegb").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-t")===t);});
+    document.getElementById("tHint").textContent=TYPE_HINT[t];
+  }
+  document.querySelectorAll(".tsegb").forEach(function(b){b.addEventListener("click",function(){setItemType(b.getAttribute("data-t"));});});
   var menu=document.getElementById("menu"),menuBtn=document.getElementById("menuBtn");
   menuBtn.addEventListener("click",function(e){e.stopPropagation();menu.hidden=!menu.hidden;});
   document.addEventListener("click",function(e){if(!menu.hidden&&!menu.contains(e.target))menu.hidden=true;});
@@ -1285,6 +1307,7 @@ body::after{opacity:.22}
       var o={id:(typeof it.id==="string"&&it.id)?it.id:uid(),name:it.name.slice(0,20),count:0};
       if(typeof it.hue==="number")o.hue=it.hue;
       if(typeof it.goal==="number"&&isFinite(it.goal)&&it.goal>0)o.goal=Math.floor(it.goal);
+      if(it.type==="practice"||it.type==="reflect")o.type=it.type;
       its.push(o);
     }
     for(i=0;i<d.logs.length;i++){
