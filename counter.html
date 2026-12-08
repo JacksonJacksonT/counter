@@ -436,6 +436,32 @@ body::after{opacity:.22}
 .tsegb{flex:1;padding:8px 4px;font-size:14px}
 .tsegb[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:rgba(255,255,255,.5)}
 .thint{font-size:12px;color:var(--mute)}
+/* ===== 行為集（可摺疊）與勾選型 ===== */
+.gwrap>.grid{margin-bottom:10px}
+.grid:empty{display:none}
+.gset{margin-bottom:12px}
+.gsethead{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:8px 4px;cursor:pointer;text-align:left}
+.gsethead:focus-visible{outline:3px solid #8aa0ff;outline-offset:2px;border-radius:12px}
+.gsetname{font-weight:700;font-size:15px}
+.gsetprog{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.gsethead .chevw{margin-left:auto}
+.gsethead[aria-expanded="true"] .chev{transform:rotate(-135deg) translate(-1px,-1px)}
+.gset .grid[hidden]{display:none}
+.msegb{flex:1;padding:8px 4px;font-size:13px}
+.msegb[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:rgba(255,255,255,.5)}
+#mModeWrap{display:flex;flex-direction:column;gap:6px}
+/* ===== 行為集標題：長橫橢圓形液態玻璃 ===== */
+.gset{margin-bottom:14px}
+.gsethead{padding:13px 20px;margin-bottom:10px;border-radius:999px;border:1px solid rgba(255,255,255,.6);
+ background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.10) 55%,rgba(255,255,255,.26));
+ -webkit-backdrop-filter:blur(11px) saturate(190%) brightness(1.08);backdrop-filter:blur(11px) saturate(190%) brightness(1.08);
+ box-shadow:var(--rim),var(--drop);transition:transform .12s}
+.gsethead:active{transform:scale(.985)}
+.gsethead:focus-visible{border-radius:999px}
+.gsetname{font-size:17px;font-weight:700}
+.gsetchip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--grad);color:#fff;white-space:nowrap}
+.gsetprog{margin-left:auto;font-size:14px}
+.gsethead .chevw{margin-left:0}
 </style>
 </head>
 <body>
@@ -467,6 +493,9 @@ body::after{opacity:.22}
     <label>名稱<input id="mName" maxlength="20" placeholder="例如：喝水" autocomplete="off"></label>
     <label id="mCountWrap">今日數目<span class="stepper"><button type="button" class="btn" id="mMinus">−1</button><input id="mCount" type="number" inputmode="numeric" step="1"><button type="button" class="btn" id="mPlus">+1</button></span></label>
     <label id="mGoalWrap">每日目標（留空＝冇目標）<input id="mGoal" type="number" inputmode="numeric" min="1" step="1" placeholder="例如：8"></label>
+    <div id="mModeWrap"><div class="actlabel">方式</div>
+      <div class="tseg"><button type="button" class="btn msegb" data-m="count" aria-pressed="true">計數（可按多次）</button><button type="button" class="btn msegb" data-m="check" aria-pressed="false">每日一次（勾選）</button></div></div>
+    <label>行為集（可選）<input id="mSet" list="setList" maxlength="12" placeholder="例如：晨間、晚間" autocomplete="off"><datalist id="setList"></datalist></label>
     <div id="mTypeWrap"><div class="actlabel">類型</div>
       <div class="tseg"><button type="button" class="btn tsegb" data-t="habit" aria-pressed="true">習慣</button><button type="button" class="btn tsegb" data-t="practice" aria-pressed="false">⚡ 練習</button><button type="button" class="btn tsegb" data-t="reflect" aria-pressed="false">💭 反思</button></div>
       <div class="thint" id="tHint"></div></div>
@@ -561,16 +590,51 @@ body::after{opacity:.22}
   var mTitle=document.getElementById("mTitle"),mDel=document.getElementById("mDel"),mCountWrap=document.getElementById("mCountWrap");
   var current=null;
 
+  var SETKEY="counter-sets-v1",setClosed={};
+  try{var sc0=localStorage.getItem(SETKEY);if(sc0){var so2=JSON.parse(sc0);if(so2&&typeof so2==="object")setClosed=so2;}}catch(e){}
+  function saveSets(){try{localStorage.setItem(SETKEY,JSON.stringify(setClosed));}catch(e){}}
+  function isDone(it){var cnt=todayCount(it.id),g=goalOf(it.id);return g?cnt>=g:cnt>=1;}
+  function updateSets(){
+    document.querySelectorAll(".gsethead").forEach(function(h){
+      var name=h.getAttribute("data-set"),total=0,done=0;
+      items.forEach(function(it){if((it.set||"")===name){total++;if(isDone(it))done++;}});
+      var p=h.querySelector(".gsetprog");if(p)p.textContent=done+"/"+total;
+      var c2=h.querySelector(".gsetchip");if(c2)c2.hidden=!(total&&done===total);
+    });
+  }
   function render(){
     lastDay=dkey(new Date());updateHint();refreshLv();
-    grid.innerHTML="";
+    grid.innerHTML="";grid.className="gwrap";
+    var hosts={};
+    function hostFor(name){
+      var key=name||"";
+      if(hosts[key])return hosts[key];
+      var g=document.createElement("div");g.className="grid";
+      if(!key){grid.appendChild(g);hosts[key]=g;return g;}
+      var sec=document.createElement("section");sec.className="gset";
+      var h=document.createElement("button");h.className="gsethead";h.setAttribute("data-set",key);
+      var open=!setClosed[key];h.setAttribute("aria-expanded",open?"true":"false");
+      var nm=document.createElement("span");nm.className="gsetname";nm.textContent=key;
+      var ch=document.createElement("span");ch.className="gsetchip";ch.textContent="完成 ✓";ch.hidden=true;
+      var pr=document.createElement("span");pr.className="gsetprog";
+      var cw=document.createElement("span");cw.className="chevw";var cv=document.createElement("span");cv.className="chev";cw.appendChild(cv);
+      h.appendChild(nm);h.appendChild(ch);h.appendChild(pr);h.appendChild(cw);
+      g.hidden=!open;
+      h.addEventListener("click",function(){
+        setClosed[key]=!setClosed[key];var o=!setClosed[key];
+        g.hidden=!o;h.setAttribute("aria-expanded",o?"true":"false");saveSets();
+      });
+      sec.appendChild(h);sec.appendChild(g);grid.appendChild(sec);hosts[key]=g;return g;
+    }
+    hostFor("");
     items.forEach(function(it,i){
       var b=document.createElement("button");
       b.className="tile";
       b.style.setProperty("--h",hueAt(i,items.length));
       var n=document.createElement("div");n.className="name";n.textContent=(it.type==="practice"?"⚡ ":(it.type==="reflect"?"💭 ":""))+it.name;
       var c=document.createElement("div");c.className="count";c.textContent=todayCount(it.id);
-      var goal=(typeof it.goal==="number"&&it.goal>0)?it.goal:0,ring=null;
+      var isCheck=it.mode==="check";
+      var goal=isCheck?1:((typeof it.goal==="number"&&it.goal>0)?it.goal:0),ring=null;
       if(goal){
         var rw=document.createElement("div");rw.className="rw";
         ring=document.createElement("div");ring.className="ring";
@@ -578,6 +642,12 @@ body::after{opacity:.22}
       }else{b.appendChild(n);b.appendChild(c);}
       function paint(){
         var cnt=todayCount(it.id);
+        if(isCheck){
+          c.textContent=cnt>=1?"✓":"○";
+          ring.style.setProperty("--p",cnt>=1?"100%":"0%");
+          b.classList.toggle("done",cnt>=1);
+          return;
+        }
         if(!goal){c.textContent=cnt;return;}
         c.textContent="";
         var s1=document.createElement("span");s1.textContent=cnt;
@@ -604,21 +674,28 @@ body::after{opacity:.22}
       b.addEventListener("contextmenu",function(e){e.preventDefault();});
       b.addEventListener("click",function(){
         if(long){long=false;return;}
-        var xp0=computeXp(),rc=b.getBoundingClientRect();
+        if(isCheck&&todayCount(it.id)>=1){
+          var tk=dkey(new Date());
+          logs=logs.filter(function(l){return !(l.id===it.id&&dkey(new Date(l.t))===tk);});
+          saveLogs();paint();updateSets();updateHint();refreshLv();
+          return;
+        }
+        var xp0=totalXp(),rc=b.getBoundingClientRect();
         logs.push({t:Date.now(),id:it.id,name:it.name});saveLogs();
-        if(!checkDay())paint();
+        if(!checkDay()){paint();updateSets();}
         updateHint();
         haptic(goal&&todayCount(it.id)===goal?2:1);
         xpFeedback(xp0,rc,it.id);
         c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");
         save();
       });
-      grid.appendChild(b);
+      hostFor(it.set||"").appendChild(b);
     });
     var a=document.createElement("button");
     a.className="tile add";a.textContent="+";a.setAttribute("aria-label","新增一格");
     a.addEventListener("click",function(){openModal(null);});
-    grid.appendChild(a);
+    hosts[""].appendChild(a);
+    updateSets();
   }
 
   function openModal(it){
@@ -628,6 +705,10 @@ body::after{opacity:.22}
     mCount.value=it?todayCount(it.id):0;
     document.getElementById("mGoal").value=(it&&typeof it.goal==="number")?it.goal:"";
     setItemType(it&&it.type?it.type:"habit");
+    setItemMode(it&&it.mode==="check"?"check":"count");
+    document.getElementById("mSet").value=(it&&it.set)||"";
+    var dl=document.getElementById("setList");dl.innerHTML="";var seenS={};
+    items.forEach(function(x){if(x.set&&!seenS[x.set]){seenS[x.set]=1;var o=document.createElement("option");o.value=x.set;dl.appendChild(o);}});
     mDel.style.display=it?"":"none";
     mCountWrap.style.display=it?"":"none";
     modal.classList.add("open");
@@ -638,13 +719,19 @@ body::after{opacity:.22}
   function commit(){
     var name=mName.value.trim()||"未命名";
     var gv=parseInt(document.getElementById("mGoal").value,10),goal=(!isNaN(gv)&&gv>0)?gv:null;
+    if(itemMode==="check")goal=null;
     if(current){
       current.name=name;
       if(goal)current.goal=goal;else delete current.goal;
       if(itemType!=="habit")current.type=itemType;else delete current.type;
+      var sv=document.getElementById("mSet").value.trim().slice(0,12);if(sv)current.set=sv;else delete current.set;
+      if(itemMode==="check")current.mode="check";else delete current.mode;
       var v=parseInt(mCount.value,10);if(!isNaN(v)&&v>=0)setToday(current,v);
     }else{
-      var ni={id:uid(),name:name,count:0,hue:HUES[items.length%HUES.length]};if(goal)ni.goal=goal;if(itemType!=="habit")ni.type=itemType;items.push(ni);
+      var ni={id:uid(),name:name,count:0,hue:HUES[items.length%HUES.length]};if(goal)ni.goal=goal;if(itemType!=="habit")ni.type=itemType;
+    var sv2=document.getElementById("mSet").value.trim().slice(0,12);if(sv2)ni.set=sv2;
+    if(itemMode==="check")ni.mode="check";
+    items.push(ni);
     }
     save();closeModal();render();
   }
@@ -776,7 +863,7 @@ body::after{opacity:.22}
   var meSel=null;
   function behState(id){
     var f=itemOf(id);if(!f)return null;
-    var cnt=todayCount(id),g=(typeof f.it.goal==="number"&&f.it.goal>0)?f.it.goal:0;
+    var cnt=todayCount(id),g=goalOf(id);
     return {f:f,cnt:cnt,g:g,done:g?cnt>=g:cnt>=1};
   }
   function entryState(m){
@@ -1068,10 +1155,10 @@ body::after{opacity:.22}
   function saveXp(){try{localStorage.setItem(XKEY,JSON.stringify(xpStore));}catch(e){}}
   var XP_TAP=10,XP_GOAL=20,XP_DIARY=15;
   var TITLES=[[1,"初心者"],[3,"起步中"],[5,"穩定中"],[8,"習慣養成"],[12,"自律中"],[17,"持之以恆"],[24,"成為自己"]];
-  function goalOf(id){var f=itemOf(id);return (f&&typeof f.it.goal==="number"&&f.it.goal>0)?f.it.goal:0;}
+  function goalOf(id){var f=itemOf(id);if(f&&f.it.mode==="check")return 1;return (f&&typeof f.it.goal==="number"&&f.it.goal>0)?f.it.goal:0;}
   function typeOf(id){var f=itemOf(id);return (f&&(f.it.type==="practice"||f.it.type==="reflect"))?f.it.type:"habit";}
   function weightOf(id){var t=typeOf(id);return t==="practice"?3:(t==="reflect"?2:1);}
-  function capOf(id){var g=goalOf(id);return g?Math.ceil(g*1.5):(typeOf(id)==="habit"?10:3);}
+  function capOf(id){var f0=itemOf(id);if(f0&&f0.it.mode==="check")return 1;var g=goalOf(id);return g?Math.ceil(g*1.5):(typeOf(id)==="habit"?10:3);}
   function computeXp(){
     var per={},xp=0;
     logs.forEach(function(l){
@@ -1125,7 +1212,7 @@ body::after{opacity:.22}
   }
   function checkLv(){var i=refreshLv();if(i.L>xpStore.seen)levelUp(i);checkAch(true);}
   function xpFeedback(xp0,rc,id){
-    var gain=computeXp()-xp0;
+    var gain=totalXp()-xp0;
     if(gain>0){
       var names=me.filter(function(m){return m.links&&m.links.indexOf(id)>=0;}).map(function(m){return m.text;});
       floatXp(rc,gain,names,weightOf(id));
@@ -1145,7 +1232,7 @@ body::after{opacity:.22}
       m.taps++;var pk=k+"|"+l.id;per[pk]=(per[pk]||0)+1;
     });
     Object.keys(journal).forEach(function(k){if(journal[k]&&journal[k].text&&journal[k].text.trim()){m.diary++;m.days[k]=1;}});
-    var byDay={},goalItems=items.filter(function(it){return typeof it.goal==="number"&&it.goal>0;});
+    var byDay={},goalItems=items.filter(function(it){return goalOf(it.id)>0;});
     Object.keys(per).forEach(function(pk){
       var k=pk.slice(0,10),id=pk.slice(11),g=goalOf(id);
       if(g&&per[pk]>=g){m.goalHits++;(byDay[k]=byDay[k]||{})[id]=1;}
@@ -1279,6 +1366,13 @@ body::after{opacity:.22}
     document.getElementById("tHint").textContent=TYPE_HINT[t];
   }
   document.querySelectorAll(".tsegb").forEach(function(b){b.addEventListener("click",function(){setItemType(b.getAttribute("data-t"));});});
+  var itemMode="count";
+  function setItemMode(m){
+    itemMode=m;
+    document.querySelectorAll(".msegb").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-m")===m);});
+    document.getElementById("mGoalWrap").style.display=(m==="check")?"none":"";
+  }
+  document.querySelectorAll(".msegb").forEach(function(b){b.addEventListener("click",function(){setItemMode(b.getAttribute("data-m"));});});
   var menu=document.getElementById("menu"),menuBtn=document.getElementById("menuBtn");
   menuBtn.addEventListener("click",function(e){e.stopPropagation();menu.hidden=!menu.hidden;});
   document.addEventListener("click",function(e){if(!menu.hidden&&!menu.contains(e.target))menu.hidden=true;});
@@ -1308,6 +1402,8 @@ body::after{opacity:.22}
       if(typeof it.hue==="number")o.hue=it.hue;
       if(typeof it.goal==="number"&&isFinite(it.goal)&&it.goal>0)o.goal=Math.floor(it.goal);
       if(it.type==="practice"||it.type==="reflect")o.type=it.type;
+      if(it.mode==="check")o.mode="check";
+      if(typeof it.set==="string"&&it.set.trim())o.set=it.set.trim().slice(0,12);
       its.push(o);
     }
     for(i=0;i<d.logs.length;i++){
